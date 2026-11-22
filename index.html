@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CFO Fiscal | Fiscalização de Aulas</title>
+    <link rel="icon" type="image/svg+xml" href="./brand-fallback.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@1,700&family=Oswald:wght@400;500;600;700&family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./fiscal.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar fiscal-topbar">
+        <a class="brand" href="./" aria-label="Centro de Formação de Oficiais — início">
+          <img class="brand-mark" src="./brand-fallback.svg" alt="" />
+          <span class="brand-copy">
+            <span class="brand-line"><span class="brand-word">CENTRO</span> <span class="brand-link">de</span> <span class="brand-word">FORMAÇÃO</span></span>
+            <span class="brand-line brand-line-bottom"><span class="brand-link">de</span> <span class="brand-display">OFICIAIS</span></span>
+          </span>
+        </a>
+        <div class="nav-actions"><span class="nav-chip active">CFO Fiscal</span></div>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Ativar tema escuro" aria-pressed="false"><span aria-hidden="true">☾</span></button>
+      </header>
+
+      <main class="app-card">
+        <section class="hero-panel">
+          <div>
+            <p class="eyebrow">Centro de Formação de Oficiais</p>
+            <h1>Fiscalização de Aulas</h1>
+            <p class="hero-description">Consulte os registros de uma data e marque os itens do checklist conforme fizer a conferência.</p>
+          </div>
+        </section>
+
+        <div class="workspace fiscal-workspace">
+          <aside class="search-panel" aria-labelledby="search-title">
+            <div class="panel-heading">
+              <p class="panel-kicker">Pesquisa</p>
+              <h2 id="search-title">Data e listagem</h2>
+            </div>
+            <form id="search-form" class="search-form search-control">
+              <div>
+                <label class="search-label" for="date-input">Data das aulas (Brasília)</label>
+                <input id="date-input" name="date" type="date" required />
+              </div>
+              <div>
+                <label class="search-label" for="gratifications-input">Listagem de gratificações</label>
+                <textarea id="gratifications-input" rows="10" spellcheck="false" placeholder="Cole aqui a listagem de gratificações." aria-describedby="gratifications-help"></textarea>
+                <p id="gratifications-help" class="form-help">Opcional para consultar as aulas. Use a listagem do RCC System para conferir os nicks.</p>
+              </div>
+              <button type="submit">Fiscalizar</button>
+              <p id="gratifications-status" class="form-help" role="status"></p>
+            </form>
+          </aside>
+
+          <section class="results-panel" aria-labelledby="results-title">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Checklist</p>
+                <h2 id="results-title">Aulas e atividades</h2>
+              </div>
+              <span id="result-status" class="status-pill" role="status">Aguardando pesquisa</span>
+            </div>
+            <div id="results" class="classes-grid fiscal-grid">
+              <p class="empty-state">Selecione a data e clique em Fiscalizar.</p>
+            </div>
+          </section>
+        </div>
+      </main>
+      <footer class="page-footer">© 2026 Direitos reservados à subcompanhia</footer>
+    </div>
+    <dialog id="history-dialog" class="history-dialog" aria-labelledby="history-title" closedby="any">
+      <header class="history-header">
+        <div>
+          <p class="eyebrow">Histórico do aluno</p>
+          <h2 id="history-title"></h2>
+          <p class="history-reference"><strong>Objeto da fiscalização:</strong> <span id="history-reference"></span></p>
+        </div>
+        <form method="dialog"><button class="history-button" type="submit" autofocus>Fechar</button></form>
+      </header>
+      <div class="history-controls" role="group" aria-label="Visualização do histórico">
+        <button class="history-button" type="button" data-history-view="subjects" aria-pressed="true">Por matéria</button>
+        <button class="history-button" type="button" data-history-view="timeline" aria-pressed="false">Linha do tempo</button>
+      </div>
+      <p id="history-status" role="status"></p>
+      <div id="history-content" class="history-content"></div>
+    </dialog>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

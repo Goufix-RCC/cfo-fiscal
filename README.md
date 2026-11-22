@@ -1,0 +1,28 @@
+# CFO Fiscal
+
+Frontend de fiscalização de aulas e atividades com os pontos de [`fiscal.txt`](../fiscal.txt) e as verificações de elegibilidade e intervalos.
+
+```sh
+cd cfo-fiscal
+npm run dev
+```
+
+Acesse `http://127.0.0.1:4173`. Selecione a data, cole a listagem de gratificações do RCC System no campo indicado e clique em **Fiscalizar**. As pendências aparecem primeiro; os itens confirmados na base já vêm marcados no fim de cada checklist e contam no progresso. Itens que não se aplicam ficam ocultos.
+
+Em cada registro, **Ver histórico do aluno** abre as aulas e atividades por matéria ou em ordem cronológica, com os registros mais recentes primeiro. A visualização destaca o registro fiscalizado e, quando houver, a aula que iniciou ou colocou em dúvida o ciclo. Registros posteriores também aparecem, identificados como posteriores à fiscalização.
+
+## Dados e verificações
+
+- Consulta `classAttendances` no projeto `cfo-rcc`, da meia-noite da data selecionada até a meia-noite do dia seguinte, no UTC−03:00 usado pela importação. O histórico usa o mesmo índice `studentKey` + `classDate` descendente da consulta do CFO System.
+- Busca aprovações estritamente anteriores na sequência Administração → Ciências Militares → Carreira Militar → Práticas Militares e Legislação. A partir de Ciências Militares, exige aprovação tanto na aula quanto na atividade de Administração. Para a própria atividade, verifica a aprovação anterior na aula de Administração. Histórico incompleto é sinalizado para conferência.
+- Para cada registro fiscalizado, o último resultado da **aula** de Administração nos 30 dias anteriores determina o ciclo. Uma reprovação encerra o ciclo anterior e deixa as etapas seguintes pendentes até nova aprovação. A nova aprovação é o marco a partir do qual contam as etapas, reaplicações e intervalos; resultados da atividade não reiniciam o ciclo. O prazo é contado em relação à data do registro fiscalizado.
+- Se a aula de Administração já estava aprovada e foi reaplicada com a atividade pendente, o fiscal confere se a reaplicação era devida. Se a nova aula consta como reprovada e o histórico segue com a atividade sem nova aprovação na aula, o checklist identifica a aplicação que gerou a dúvida e deixa o ciclo para conferência manual.
+- A listagem é interpretada no navegador pelo parser do `cfo-conselho`. A comparação usa os nicks normalizados e confere se a patente/cargo atende ao mínimo de Aspirante a Oficial ou Analista. A Especialização Básica é conferida manualmente no RCC System, exceto para Aspirante a Oficial e Tenente.
+- A partir da segunda aula, o checklist calcula se houve pelo menos 1h desde a aprovação na aula anterior e, se foi com o mesmo professor, pelo menos 12h. Uma reaplicação da mesma aula após reprovação fica isenta dos dois intervalos. O cálculo usa `date`, com fallback para `classDate`.
+- O horário registrado pode ser o início ou, na falta dele, o carimbo da postagem. A duração precisa de revisão manual. Na reaplicação da atividade de Administração, o checklist verifica se houve uma nova aula entre as tentativas e, se só a atividade foi refeita, se a tentativa anterior consta como reprovada.
+
+## Build e testes
+
+`npm run build` copia o CSS de `../frontend/` e o parser, o utilitário de texto e a lista de patentes de `../../cfo-conselho/src/`. Mantenha os projetos nessas posições ao gerar o build. Publique apenas `dist/` em uma hospedagem estática. `npm test` gera o build e verifica as regras do checklist.
+
+Para atualizar [cfo-fiscal.goufix.dev](https://cfo-fiscal.goufix.dev), execute `npm test && npx wrangler deploy` nesta pasta, com uma sessão autenticada na conta Cloudflare da zona `goufix.dev`.
