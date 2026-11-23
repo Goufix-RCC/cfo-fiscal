@@ -1,10 +1,13 @@
 import { AUDITED_HISTORY_MARKER, buildChecklist, buildHistory, dayBounds, formatRecordDate, getStudentKey, MODULES } from './audit.js';
 import { parseGratifications } from './parsers/gratifications.js';
 import { escapeHtml } from './utils/text.js';
+import { canRegister, isChecklistComplete, registerSchedule } from './schedule.js';
+import { setupSchedule } from './schedule-ui.js';
 
 const form = document.querySelector('#search-form');
 const dateInput = document.querySelector('#date-input');
 const gratificationsInput = document.querySelector('#gratifications-input');
+const gratificationsNotice = document.querySelector('#gratifications-notice');
 const gratificationsStatus = document.querySelector('#gratifications-status');
 const resultStatus = document.querySelector('#result-status');
 const results = document.querySelector('#results');
@@ -13,9 +16,21 @@ const historyDialog = document.querySelector('#history-dialog');
 const historyContent = document.querySelector('#history-content');
 const historyStatus = document.querySelector('#history-status');
 const historyButtons = [...historyDialog.querySelectorAll('[data-history-view]')];
+const issueDialog = document.querySelector('#audit-issue-dialog');
+const issueReference = document.querySelector('#audit-issue-reference');
+const scheduleView = document.querySelector('#schedule-view');
+const auditView = document.querySelector('#audit-view');
+const auditOrder = document.querySelector('#audit-order');
+const backToSchedule = document.querySelector('#back-to-schedule');
+const completionPanel = document.querySelector('#completion-panel');
+const completionStatus = document.querySelector('#completion-status');
+const completionButton = document.querySelector('#register-completion');
 let dayResults;
 let openHistory;
 let historyView = 'subjects';
+let selectedOrder;
+let auditLoaded = false;
+let submittingCompletion = false;
 
 const brandImage = new Image();
 brandImage.addEventListener('load', () => { document.querySelector('.brand-mark').src = brandImage.src; }, { once: true });
@@ -74,7 +89,10 @@ function renderRecords(records, histories, gratifications) {
           <time>${escapeHtml(formatRecordDate(record))}</time>
           <p>Aluno: <strong>${escapeHtml(record.student || 'Não informado')}</strong> · Professor: <strong>${escapeHtml(record.professor || 'Não informado')}</strong></p>
           <p>${escapeHtml(record.type || 'Tipo não informado')} · ${escapeHtml(record.status || 'Resultado não informado')}</p>
-          <button type="button" class="history-button" data-history-index="${index}" aria-haspopup="dialog">Ver histórico do aluno</button>
+          <div class="fiscal-meta-actions">
+            <button type="button" class="history-button" data-history-index="${index}" aria-haspopup="dialog">Ver histórico do aluno</button>
+            <button type="button" class="history-button audit-issue-button" data-issue-index="${index}" aria-haspopup="dialog">Encontrei um erro</button>
+          </div>
         </div>
         ${renderChecklistSection(index, 'Para conferir', pending)}
         ${renderChecklistSection(index, 'Confirmados na base', confirmed)}
@@ -123,6 +141,14 @@ function renderHistory(items) {
 }
 
 results.addEventListener('click', async (event) => {
+  const issueButton = event.target.closest('[data-issue-index]');
+  if (issueButton) {
+    const record = dayResults.records[Number(issueButton.dataset.issueIndex)];
+    issueReference.textContent = `${record.class || 'Matéria não informada'} · ${formatRecordDate(record)} · Aluno: ${record.student || 'Não informado'} · Professor: ${record.professor || 'Não informado'}`;
+    issueDialog.showModal();
+    return;
+  }
+
   const button = event.target.closest('[data-history-index]');
   if (!button) return;
   const { records, histories, fullHistories } = dayResults;
@@ -168,9 +194,76 @@ for (const button of historyButtons) {
 results.addEventListener('change', (event) => {
   if (!event.target.matches('input[type="checkbox"]')) return;
   const card = event.target.closest('article');
-  const total = card.querySelectorAll('input[type="checkbox"]').length;
-  const checked = card.querySelectorAll('input:checked').length;
-  card.querySelector('.class-count').textContent = `${checked}/${total} conferidos`;
+  if (card) {
+    const total = card.querySelectorAll('input[type="checkbox"]:not(:disabled)').length;
+    const checked = card.querySelectorAll('input[type="checkbox"]:checked:not(:disabled)').length;
+    card.querySelector('.class-count').textContent = `${checked}/${total} conferidos`;
+  }
+  updateCompletion();
+});
+
+function mayCompleteOrder() {
+  return auditLoaded && !submittingCompletion && canRegister(selectedOrder) && dateInput.value === selectedOrder.date &&
+    isChecklistComplete(results.querySelectorAll('input[type="checkbox"]'));
+}
+
+function updateCompletion() {
+  completionButton.disabled = !mayCompleteOrder();
+}
+
+function openAudit(order) {
+  selectedOrder = order;
+  auditLoaded = false;
+  gratificationsNotice.hidden = false;
+  dateInput.value = order?.date || '';
+  dateInput.readOnly = Boolean(order);
+  auditOrder.textContent = order ? `Ordem ${order.id} · ${order.nickname || 'Fiscalizador não informado'} · ${order.date.split('-').reverse().join('/')}` : '';
+  completionPanel.hidden = !order || !canRegister(order);
+  completionStatus.textContent = 'Marque todos os itens aplicáveis para registrar a conclusão.';
+  updateCompletion();
+  setStatus('Aguardando pesquisa');
+  renderMessage('Selecione a data e clique em Fiscalizar.');
+  scheduleView.hidden = true;
+  auditView.hidden = false;
+  window.scrollTo(0, 0);
+  if (order) form.requestSubmit();
+  else dateInput.focus();
+}
+
+function returnToSchedule() {
+  auditView.hidden = true;
+  scheduleView.hidden = false;
+  selectedOrder = undefined;
+  auditLoaded = false;
+  updateCompletion();
+  window.scrollTo(0, 0);
+  document.querySelector('#schedule-view h1').focus();
+}
+
+const schedule = setupSchedule(openAudit);
+document.querySelector('#open-standalone').addEventListener('click', () => openAudit());
+backToSchedule.addEventListener('click', returnToSchedule);
+
+completionButton.addEventListener('click', async () => {
+  if (!mayCompleteOrder()) return;
+  const order = selectedOrder;
+  submittingCompletion = true;
+  backToSchedule.disabled = true;
+  form.querySelector('button').disabled = true;
+  updateCompletion();
+  completionStatus.textContent = 'Registrando conclusão…';
+  try {
+    await registerSchedule(order, 'Realizado');
+    schedule.markRegistered(order, 'Realizado');
+    returnToSchedule();
+  } catch (error) {
+    completionStatus.textContent = error.message || 'Não foi possível registrar a conclusão. Tente novamente.';
+  } finally {
+    submittingCompletion = false;
+    backToSchedule.disabled = false;
+    form.querySelector('button').disabled = false;
+    updateCompletion();
+  }
 });
 
 form.addEventListener('submit', async (event) => {
@@ -189,12 +282,17 @@ form.addEventListener('submit', async (event) => {
 
   const parsed = parseGratifications(gratificationsInput.value);
   const gratifications = new Map(parsed.map((entry) => [entry.nickKey, entry]));
+  gratificationsNotice.hidden = gratifications.size > 0;
   gratificationsStatus.textContent = gratifications.size
     ? `Nicks carregados: ${gratifications.size}.`
     : gratificationsInput.value.trim() ? 'Nenhuma linha válida na listagem.' : 'Sem listagem: confira os nicks manualmente.';
 
   const controls = form.querySelectorAll('input, textarea, button');
   controls.forEach((control) => { control.disabled = true; });
+  backToSchedule.disabled = true;
+  auditLoaded = false;
+  completionStatus.textContent = 'Marque todos os itens aplicáveis para registrar a conclusão.';
+  updateCompletion();
   setStatus('Consultando aulas');
   renderMessage('Buscando registros no Firestore…');
   results.setAttribute('aria-busy', 'true');
@@ -206,6 +304,15 @@ form.addEventListener('submit', async (event) => {
     if (!records.length) {
       setStatus(`${dateLabel} · 0 registros`);
       renderMessage('Nenhuma aula ou atividade encontrada nessa data.');
+      if (canRegister(selectedOrder)) {
+        const emptyConfirmation = document.createElement('label');
+        emptyConfirmation.className = 'schedule-empty-confirmation';
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        emptyConfirmation.append(checkbox, ' Confirmei que não há aulas ou atividades a fiscalizar nesta data.');
+        results.append(emptyConfirmation);
+      }
+      auditLoaded = true;
       return;
     }
 
@@ -213,6 +320,7 @@ form.addEventListener('submit', async (event) => {
     renderMessage('Verificando o histórico dos alunos…');
     const histories = await loadHistories(records, bounds.end, getStudentKey);
     renderRecords(records, histories, gratifications);
+    auditLoaded = true;
     setStatus(`${dateLabel} · ${records.length} ${records.length === 1 ? 'registro' : 'registros'}`);
   } catch (error) {
     console.error('Erro ao consultar aulas no Firestore', error);
@@ -221,6 +329,8 @@ form.addEventListener('submit', async (event) => {
   } finally {
     results.removeAttribute('aria-busy');
     controls.forEach((control) => { control.disabled = false; });
+    backToSchedule.disabled = false;
+    updateCompletion();
   }
 });
 

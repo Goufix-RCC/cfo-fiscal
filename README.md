@@ -9,6 +9,10 @@ npm run dev
 
 Acesse `http://127.0.0.1:4173`. Selecione a data, cole a listagem de gratificações do RCC System no campo indicado e clique em **Fiscalizar**. As pendências aparecem primeiro; os itens confirmados na base já vêm marcados no fim de cada checklist e contam no progresso. Itens que não se aplicam ficam ocultos.
 
+A tela inicial carrega a escala quinzenal do CFO. Em **Aulas**, a ordem da escala fica em memória e sua data é preenchida automaticamente; **Registrar conclusão** é habilitado após a conferência de todos os itens aplicáveis. Use **Justificar** na linha para informar o motivo e confirmar. Em **Avaliações**, abra o formulário próprio da escala para registrar uma fiscalização feita no sistema de avaliações. Os registros são enviados ao mesmo macro usado pela escala original. **Consulta avulsa de aulas** permite consultar outras datas sem vincular uma ordem.
+
+Quando o fórum identifica um nick pela sessão em `/forum`, a escala destaca as ordens desse fiscal. Use `?testUser=Nick` para escolher quais ordens destacar, inclusive fora do fórum. Qualquer usuário pode fiscalizar ou registrar uma ordem de outro fiscal.
+
 Em cada registro, **Ver histórico do aluno** abre as aulas e atividades por matéria ou em ordem cronológica, com os registros mais recentes primeiro. A visualização destaca o registro fiscalizado e, quando houver, a aula que iniciou ou colocou em dúvida o ciclo. Registros posteriores também aparecem, identificados como posteriores à fiscalização.
 
 ## Dados e verificações

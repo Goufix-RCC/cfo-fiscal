@@ -27,6 +27,38 @@
 .form-help { margin: 6px 0 0; font-size: 0.76rem; }
 .form-help:empty { display: none; }
 
+.gratifications-notice:not([hidden]) { display: flex; align-items: flex-start; gap: 12px; }
+.gratifications-notice {
+  margin: 18px 22px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--notice-border);
+  border-left: 4px solid var(--gold);
+  border-radius: 12px;
+  background: var(--warning-surface);
+  color: var(--warning);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+.gratifications-notice h2 { margin: 0 0 4px; font-size: 1rem; }
+.gratifications-notice p { margin: 0; }
+.gratifications-notice p + p { margin-top: 6px; }
+.gratifications-notice a { color: inherit; font-weight: 700; text-underline-offset: 2px; }
+.gratifications-notice-icon { width: 22px; height: 22px; flex: 0 0 auto; }
+.gratifications-copy { display: inline-flex; align-items: center; gap: 4px; }
+.gratifications-copy svg { width: 1em; height: 1em; }
+.gratifications-example { margin-top: 10px; }
+.gratifications-example summary {
+  width: fit-content;
+  padding: 4px 10px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.gratifications-example summary:hover { background: var(--notice-surface); }
+.gratifications-example a { display: block; width: fit-content; max-width: 100%; margin-top: 8px; }
+.gratifications-example img { display: block; max-width: 100%; height: auto; border-radius: 8px; }
+
 .fiscal-meta { padding: 14px 16px 0; font-size: 0.87rem; }
 .fiscal-meta p { margin: 4px 0; }
 .fiscal-meta time { color: var(--accent-text); font-weight: 700; }
@@ -61,8 +93,10 @@
   font-weight: 700;
   cursor: pointer;
 }
-.history-button:hover { border-color: var(--focus); }
-.fiscal-meta .history-button { margin-top: 8px; }
+.history-button:hover:not(:disabled) { border-color: var(--focus); }
+.fiscal-meta-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.history-button.audit-issue-button { background: var(--warning-surface); color: var(--warning); border-color: var(--notice-border); }
+.history-button.audit-issue-button:hover { border-color: var(--warning); }
 .history-dialog {
   width: min(960px, calc(100% - 24px));
   max-height: calc(100dvh - 24px);
@@ -78,6 +112,9 @@
 .history-dialog::backdrop { background: rgb(0 15 9 / 65%); }
 .history-header { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
 .history-header h2 { margin: 0; font: 600 1.8rem/1.2 Oswald, sans-serif; }
+.audit-issue-dialog { max-width: 600px; font-size: 0.9rem; }
+.audit-issue-steps { display: grid; gap: 10px; padding-inline-start: 22px; }
+.audit-issue-steps a { color: var(--accent-text); font-weight: 700; }
 .history-reference, #history-status { color: var(--muted); font-size: 0.84rem; }
 .history-reference strong { color: var(--accent-text); }
 .history-controls { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -116,6 +153,62 @@
 }
 .history-disputed-note strong { display: block; margin-bottom: 2px; }
 .history-notes { margin: 0; color: var(--muted); font-size: 0.8rem; white-space: pre-wrap; }
+
+.schedule-content { padding: 22px; }
+.schedule-tables { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; align-items: start; }
+.schedule-card { min-height: 0; }
+.schedule-card h2 { margin: 0; font: 600 1.3rem Oswald, sans-serif; text-transform: uppercase; }
+.schedule-table-scroll { overflow-x: auto; }
+.schedule-table-scroll table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.8rem; }
+.schedule-table-scroll th, .schedule-table-scroll td { padding: 9px 10px; border-bottom: 1px solid var(--item-line); }
+.schedule-table-scroll th { background: var(--card-surface); }
+.schedule-table-scroll td:nth-child(3), .schedule-table-scroll td:nth-child(4) { white-space: nowrap; }
+.schedule-table-scroll .lesson-status { display: inline-block; white-space: nowrap; }
+.schedule-table-scroll .schedule-pending { background: var(--warning-surface); color: var(--warning); }
+.schedule-table-scroll .activity { background: var(--info-surface); color: var(--info); }
+.schedule-table-scroll tr[data-openable] { cursor: pointer; }
+.schedule-table-scroll tr[data-openable]:not(.schedule-own):is(:hover, :focus-within) { background: var(--item-hover); }
+.schedule-table-scroll tr.schedule-own {
+  --schedule-own-background: color-mix(in srgb, var(--success-border) 28%, var(--paper));
+  background: var(--schedule-own-background);
+}
+.schedule-table-scroll tr.schedule-own:is(:hover, :focus-within) {
+  --schedule-own-background: color-mix(in srgb, var(--success-border) 35%, var(--paper));
+}
+.schedule-table-scroll tr.schedule-own > th { background: inherit; color: var(--accent-text); }
+.schedule-own-badge {
+  display: block; width: fit-content; margin-top: 4px; padding: 2px 8px; border-radius: 6px;
+  background: var(--green-800); color: white; font-size: 0.74rem; font-weight: 700;
+}
+.schedule-table-scroll .schedule-today > :first-child { border-left: 4px solid var(--gold); }
+.schedule-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.schedule-actions button { white-space: nowrap; }
+.schedule-message { margin: 0 0 10px; color: var(--muted); font-size: 0.85rem; }
+.schedule-message:empty { display: none; }
+#audit-order:not(:empty) { margin: 10px 0 0; color: var(--accent-text); font-weight: 700; }
+.schedule-dialog { max-width: 520px; }
+.schedule-form h2 { margin: 0 0 10px; font: 600 1.6rem Oswald, sans-serif; }
+.schedule-form label { display: block; margin: 10px 0 5px; font-size: 0.85rem; font-weight: 700; }
+.schedule-form select, .schedule-form textarea {
+  width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--surface); color: var(--ink); font: inherit;
+}
+.schedule-form .schedule-actions { justify-content: end; margin-top: 12px; }
+.schedule-form #schedule-form-status:not(:empty) { margin-top: 10px; }
+.schedule-primary { padding: 8px 16px; border: 0; border-radius: 999px; background: var(--gold); color: var(--on-gold); font-weight: 800; cursor: pointer; }
+.schedule-primary:disabled, .history-button:disabled { opacity: 0.6; cursor: not-allowed; }
+body.theme-dark :is(.schedule-primary, .history-button):disabled {
+  background: var(--surface);
+  border-color: var(--item-line);
+  color: var(--muted);
+  opacity: 0.5;
+}
+.completion-panel { padding: 16px 22px 22px; border-top: 1px solid var(--line); text-align: right; }
+.schedule-empty-confirmation { padding: 12px; border: 1px solid var(--line); border-radius: 12px; font-size: 0.85rem; }
+
+@media (max-width: 1250px) {
+  .schedule-tables { grid-template-columns: minmax(0, 1fr); }
+}
 
 @media (max-width: 860px) {
   .fiscal-workspace { grid-template-columns: minmax(0, 1fr); }

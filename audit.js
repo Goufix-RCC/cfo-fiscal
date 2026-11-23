@@ -260,7 +260,7 @@ export function buildChecklist(record, history, gratifications) {
   const failedOrUnknown = failed(record) || !passed(record);
 
   return [
-    ['requisitos', 'O aluno tem a patente ou o cargo mínimo para ingressar no CFO', checkRank(rank)],
+    ['requisitos', 'O aluno tem a patente ou o cargo mínimo para realizar o curso', checkRank(rank)],
     ['especializacao', 'O aluno tem Especialização Básica aprovada', BASIC_SPECIALIZATION_EXEMPT_RANKS.has(normalizeKey(rank))
       ? check('na', 'Patente dispensada da conferência de Especialização Básica.')
       : check('manual', 'Confira a aprovação em Especialização Básica no RCC System.')],
