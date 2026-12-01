@@ -3,6 +3,7 @@ import { parseGratifications } from './parsers/gratifications.js';
 import { escapeHtml } from './utils/text.js';
 import { canRegister, isChecklistComplete, registerSchedule } from './schedule.js';
 import { setupSchedule } from './schedule-ui.js';
+import { setupIssueDialog } from './issue-ui.js';
 
 const form = document.querySelector('#search-form');
 const dateInput = document.querySelector('#date-input');
@@ -16,8 +17,7 @@ const historyDialog = document.querySelector('#history-dialog');
 const historyContent = document.querySelector('#history-content');
 const historyStatus = document.querySelector('#history-status');
 const historyButtons = [...historyDialog.querySelectorAll('[data-history-view]')];
-const issueDialog = document.querySelector('#audit-issue-dialog');
-const issueReference = document.querySelector('#audit-issue-reference');
+const openIssue = setupIssueDialog();
 const scheduleView = document.querySelector('#schedule-view');
 const auditView = document.querySelector('#audit-view');
 const auditOrder = document.querySelector('#audit-order');
@@ -143,9 +143,7 @@ function renderHistory(items) {
 results.addEventListener('click', async (event) => {
   const issueButton = event.target.closest('[data-issue-index]');
   if (issueButton) {
-    const record = dayResults.records[Number(issueButton.dataset.issueIndex)];
-    issueReference.textContent = `${record.class || 'Matéria não informada'} · ${formatRecordDate(record)} · Aluno: ${record.student || 'Não informado'} · Professor: ${record.professor || 'Não informado'}`;
-    issueDialog.showModal();
+    openIssue(dayResults.records[Number(issueButton.dataset.issueIndex)]);
     return;
   }
 

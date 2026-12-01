@@ -17,6 +17,32 @@ Em cada registro, **Ver histórico do aluno** abre as aulas e atividades por mat
 
 ## Dados e verificações
 
+### Macro do boletim
+
+Na planilha do boletim, abra **Extensões → Apps Script** e cole o conteúdo de [`boletim.gs`](boletim.gs). Em **Configurações do projeto → Propriedades do script**, defina `BOLETIM_SPREADSHEET_ID` com o ID entre `/spreadsheets/d/` e `/edit` na URL da planilha e `BOLETIM_SHEET_NAME` com o nome exato da aba. Implante como **Aplicativo da Web** com uma conta que possa editar a planilha.
+
+A linha 1 da aba precisa ter estes cabeçalhos, em qualquer ordem: `Carimbo de data/hora`, `Nickname`, `Infrator`, `Cargo`, `Data`, `Infração`, `Descrição`, `Comprovação`, `Punição` e `Reincidência`.
+
+O `POST` para a URL `/exec` recebe um objeto JSON. Envie a data do registro do boletim (hoje), no formato `AAAA-MM-DD`:
+
+```json
+{
+  "nickname": "Fiscal",
+  "infrator": "Professor",
+  "cargo": "Professor",
+  "data": "2026-11-23",
+  "infracao": "Aplicação Errônea",
+  "descricao": "Descrição da ocorrência",
+  "comprovacao": "https://example.com/print.png",
+  "punicao": "Advertência Verbal",
+  "reincidencia": "Não"
+}
+```
+
+O retorno é `{ "success": true, "rowNumber": 2 }` ou `{ "success": false, "message": "..." }`. A macro acrescenta a linha diretamente na aba e preenche o carimbo de data/hora na hora da gravação.
+
+Preencha `BOLETIM_MACRO_URL` em [`issue-config.js`](issue-config.js) com a URL `/exec` antes de gerar o build. O formulário **Encontrei um erro** é usado dentro do fórum com uma sessão autenticada. Ele grava o boletim, registra a advertência e solicita o envio da MP, nessa ordem. Acompanhe o resultado de cada etapa no modal.
+
 - Consulta `classAttendances` no projeto `cfo-rcc`, da meia-noite da data selecionada até a meia-noite do dia seguinte, no UTC−03:00 usado pela importação. O histórico usa o mesmo índice `studentKey` + `classDate` descendente da consulta do CFO System.
 - Busca aprovações estritamente anteriores na sequência Administração → Ciências Militares → Carreira Militar → Práticas Militares e Legislação. A partir de Ciências Militares, exige aprovação tanto na aula quanto na atividade de Administração. Para a própria atividade, verifica a aprovação anterior na aula de Administração. Histórico incompleto é sinalizado para conferência.
 - Para cada registro fiscalizado, o último resultado da **aula** de Administração nos 30 dias anteriores determina o ciclo. Uma reprovação encerra o ciclo anterior e deixa as etapas seguintes pendentes até nova aprovação. A nova aprovação é o marco a partir do qual contam as etapas, reaplicações e intervalos; resultados da atividade não reiniciam o ciclo. O prazo é contado em relação à data do registro fiscalizado.

@@ -18,6 +18,12 @@ const CYCLE_WINDOW = 30 * 24 * HOUR;
 const ELIGIBLE_RANKS = new Set([...OFFICIAL_RANKS, 'aspirante a oficial', 'analista', 'analista-chefe']);
 const LOWER_RANKS = new Set(['soldado', 'cabo', 'sargento', 'subtenente', 'trainee', 'estagiário', 'assistente']);
 const BASIC_SPECIALIZATION_EXEMPT_RANKS = new Set(['aspirante', 'aspirante a oficial', 'tenente']);
+const SCORE_RULES = new Map([
+  [MODULES[0], { minimum: 6, maximum: 6 }],
+  [MODULES[1], { minimum: 5, maximum: 5 }],
+  [MODULES[2], { minimum: 5, maximum: 5 }],
+  [MODULES[3], { minimum: 3, maximum: 4 }],
+]);
 
 export function dayBounds(day) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) throw new Error('Informe uma data válida.');
@@ -69,6 +75,26 @@ function passed(record) {
 
 function check(state, detail) {
   return { state, detail };
+}
+
+function checkScore(record, moduleIndex, activity) {
+  if (activity) return check('na', 'A pontuação é conferida apenas nas aulas.');
+  const rule = SCORE_RULES.get(MODULES[moduleIndex]);
+  if (!rule) return check('manual', 'Matéria sem regra de pontuação cadastrada.');
+
+  const { minimum, maximum } = rule;
+  const rawScore = field(record.score);
+  if (!rawScore) return check('manual', 'Pontuação não registrada na base. Confira a postagem original.');
+  const score = Number(rawScore);
+  if (!/^\d+$/.test(rawScore) || score > maximum) {
+    return check('review', `Pontuação inválida: ${rawScore}. O esperado é um número inteiro de 0 a ${maximum}. Confira a postagem original.`);
+  }
+
+  const detail = `Pontuação registrada: ${score}/${maximum}. Mínimo para aprovação: ${minimum}.`;
+  if (passed(record) && score < minimum) return check('review', `${detail} Aprovado com nota abaixo do mínimo. Confira a postagem.`);
+  if (failed(record) && score === maximum) return check('review', `${detail} Reprovado com nota máxima. Confira a postagem.`);
+  if (!passed(record) && !failed(record)) return check('manual', `${detail} Resultado não identificado. Confira a postagem.`);
+  return check('confirmed', detail);
 }
 
 function combineChecks(...checks) {
@@ -267,6 +293,7 @@ export function buildChecklist(record, history, gratifications) {
     ['anteriores', repeatedAdminClass ? 'Aula de Administração reaplicada com atividade pendente' :
       !activity && moduleIndex > 0 ? 'Ordem das aulas e intervalos entre aplicações' : 'Aprovação nas etapas anteriores', progressionWithIntervals],
     ['nicks', 'Os nicks do aluno e do professor conferem com o RCC System', checkNicks(record, gratifications)],
+    ['pontuacao', 'Pontuação e resultado da aula', checkScore(record, moduleIndex, activity)],
     ['horarios', 'Início, término e duração estão corretos', activity ? check('na', 'Registro de atividade, sem duração de aula.') : check('manual',
       `Horário disponível: ${formatRecordDate(record)}. A base não distingue início e término; confira a duração no registro original.`)],
     ['reaplicacao', 'Reaplicação de Administração',

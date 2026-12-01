@@ -17,6 +17,27 @@ function itemsFor(current, history = [], gratifications = new Map()) {
   return Object.fromEntries(buildChecklist(current, history, gratifications).map(([key, , item]) => [key, item]));
 }
 
+test('sinaliza aprovação abaixo do mínimo e reprovação com a nota máxima de cada matéria', () => {
+  for (const [subject, minimum, maximum] of [[MODULES[0], 6, 6], [MODULES[1], 5, 5], [MODULES[2], 5, 5], [MODULES[3], 3, 4]]) {
+    const current = { ...record, class: subject };
+    const below = itemsFor({ ...current, score: String(minimum - 1) }).pontuacao;
+    assert.equal(below.state, 'review');
+    assert.match(below.detail, /abaixo do mínimo/);
+    assert.equal(itemsFor({ ...current, score: minimum }).pontuacao.state, 'confirmed');
+    const failedAtMax = itemsFor({ ...current, status: 'Reprovado', score: maximum }).pontuacao;
+    assert.equal(failedAtMax.state, 'review');
+    assert.match(failedAtMax.detail, /Reprovado com nota máxima/);
+    assert.equal(itemsFor({ ...current, status: 'Reprovado', score: maximum - 1 }).pontuacao.state, 'confirmed');
+  }
+});
+
+test('distingue pontuação zero, nota ausente e atividade sem nota', () => {
+  assert.equal(itemsFor({ ...record, score: 0 }).pontuacao.state, 'review');
+  assert.equal(itemsFor({ ...record, score: null }).pontuacao.state, 'manual');
+  assert.equal(itemsFor({ ...record, score: '6' }).pontuacao.state, 'review');
+  assert.equal(itemsFor({ ...firstClass, type: 'Atividade', score: null }).pontuacao.state, 'na');
+});
+
 test('o intervalo da consulta inclui a meia-noite de Brasília e termina no começo do dia seguinte', () => {
   const { start, end } = dayBounds('2026-12-31');
   assert.equal(start.toISOString(), '2026-12-31T03:00:00.000Z');

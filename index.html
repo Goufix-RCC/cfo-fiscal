@@ -128,21 +128,40 @@
       <p id="history-status" role="status"></p>
       <div id="history-content" class="history-content"></div>
     </dialog>
-    <dialog id="audit-issue-dialog" class="history-dialog audit-issue-dialog" aria-labelledby="audit-issue-title" closedby="any">
+    <dialog id="audit-issue-dialog" class="history-dialog audit-issue-dialog" aria-labelledby="audit-issue-title">
       <header class="history-header">
         <div>
           <p class="eyebrow">Fiscalização de aulas</p>
           <h2 id="audit-issue-title">Encontrei um erro</h2>
           <p id="audit-issue-reference" class="history-reference"></p>
         </div>
-        <form method="dialog"><button class="history-button" type="submit" autofocus>Fechar</button></form>
+        <form method="dialog"><button class="history-button" type="submit" formmethod="dialog" autofocus>Fechar</button></form>
       </header>
-      <p>Antes de passar para a próxima aula, siga estes passos:</p>
+      <p>Fiscal responsável: <strong id="audit-issue-fiscal"></strong></p>
+      <form id="audit-issue-form" class="audit-issue-form">
+        <fieldset>
+          <label>Membro advertido <input name="infrator" required /></label>
+          <label>Infração <select name="infracao" required>
+            <option value="">Selecione</option><option>Abandono de Dever/Negligência</option><option>Aplicação Errônea</option><option>Erros de Postagem</option>
+          </select></label>
+          <label>Punição <select name="punicao" required>
+            <option value="">Selecione</option><option>Advertência Verbal</option><option>Advertência Interna</option>
+          </select></label>
+          <label>Reincidência <select name="reincidencia" required>
+            <option value="">Selecione</option><option>Não</option><option>Sim</option>
+          </select></label>
+          <label>Data final da advertência <input name="dataFinal" type="date" required /></label>
+          <label>Comprovação <input name="comprovacao" type="url" placeholder="https://…" required /></label>
+          <label>Descrição da ocorrência <textarea name="descricao" rows="4" required></textarea></label>
+        </fieldset>
+        <button class="schedule-primary" type="submit" disabled>Registrar e notificar</button>
+      </form>
       <ol class="audit-issue-steps">
-        <li>Registre o boletim. <a href="https://docs.google.com/forms/d/e/1FAIpQLSdPr4J97NmAQWt8sIWfuzWQOWQRwrp2xr-6ApoRea6HxxCRzA/viewform" target="_blank" rel="noopener noreferrer">Registrar infração</a></li>
-        <li>Preencha o quadro de advertências. <a href="https://www.policiarcc.com/h306-" target="_blank" rel="noopener noreferrer">Registrar advertência</a></li>
-        <li>Notifique sobre o erro identificado. <a href="https://www.policiarcc.com/h37-" target="_blank" rel="noopener noreferrer">Enviar notificação</a></li>
+        <li>Boletim: <strong data-issue-step="boletim"></strong></li>
+        <li>Quadro de advertências: <strong data-issue-step="advertencia"></strong></li>
+        <li>Notificação por MP: <strong data-issue-step="notificacao"></strong></li>
       </ol>
+      <p id="audit-issue-status" role="status"></p>
     </dialog>
     <dialog id="schedule-dialog" class="history-dialog schedule-dialog" aria-labelledby="schedule-dialog-title">
       <form id="schedule-form" class="schedule-form">
