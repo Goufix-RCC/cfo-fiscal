@@ -7,10 +7,10 @@ Frontend de fiscalização de aulas e atividades com verificações de elegibili
 O build usa o CSS da Consulta de Aulas e os módulos do Conselho. Clone os três repositórios nesta estrutura, a partir de um diretório de trabalho:
 
 ```sh
-git clone https://github.com/Goufix/cfo-conselho.git
+git clone https://github.com/Goufix-RCC/cfo-conselho.git
 mkdir -p cfo-system
-git clone https://github.com/Goufix/cfo-consulta-aulas.git cfo-system/frontend
-git clone https://github.com/Goufix/cfo-fiscal.git cfo-system/cfo-fiscal
+git clone https://github.com/Goufix-RCC/cfo-consulta-aulas.git cfo-system/frontend
+git clone https://github.com/Goufix-RCC/cfo-fiscal.git cfo-system/cfo-fiscal
 cd cfo-system/cfo-fiscal
 npm ci
 npm run dev
