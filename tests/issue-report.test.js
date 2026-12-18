@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createIssueOperations, submitIssue } from './issue-report.js';
+import { createIssueOperations, submitIssue } from '../src/issue-report.js';
+import { sendPrivateMessage } from '../src/forum-private-message.js';
 
 const report = {
   nickname: 'Fiscal', infrator: 'ProfessorTeste', cargo: 'Professor', data: '2026-11-23', dataFinal: '2026-12-23',
@@ -35,6 +36,50 @@ test('registra boletim, advertência e MP em ordem com os dados do mesmo formul�
   assert.equal(calls[3][1].body.get('username[]'), report.infrator);
   assert.match(calls[3][1].body.get('message'), /https:\/\/example\.com\/print/);
   assert.equal(progress.notificacao.status, 'submitted');
+});
+
+test('envia BBCode ao grupo com os tokens na ordem original, sem descartar repetidos', async () => {
+  const calls = [];
+  const message = '[b]Olá, {USERNAME}![/b]\n';
+  const result = await sendPrivateMessage({ usergroup: '33', subject: 'Teste', message }, {
+    readHtml: (html) => html === 'formulário'
+      ? { querySelectorAll: () => ['primeiro', 'segundo', 'primeiro'].map((value) => ({ value })) }
+      : { querySelector: () => null },
+    request: async (url, options) => {
+      calls.push({ url, ...options });
+      return new Response(calls.length === 1 ? 'formulário' : 'resultado');
+    },
+  });
+  assert.deepEqual(result, { status: 'submitted' });
+  const [opening, sending] = calls;
+  assert.deepEqual(calls.map(({ url, method, credentials }) => [url, method, credentials]), [
+    ['/privmsg', 'POST', 'include'], ['/privmsg', 'POST', 'include'],
+  ]);
+  assert.equal(opening.headers['Content-Type'], 'application/x-www-form-urlencoded');
+  assert.equal(opening.body.get('mode'), 'post');
+  assert.equal(sending.headers, undefined);
+  assert.deepEqual(sending.body.getAll('auth[]'), ['primeiro', 'segundo', 'primeiro']);
+  assert.equal(sending.body.get('usergroup'), '33');
+  assert.equal(sending.body.has('username[]'), false);
+  assert.equal(sending.body.get('subject'), 'Teste');
+  assert.equal(sending.body.get('disable_html'), 'on');
+  assert.equal(sending.body.get('message'), message);
+});
+
+test('não envia MP sem tokens ou com erro na abertura e não repete o POST final em falha de rede', async () => {
+  for (const scenario of ['sem tokens', 'erro HTTP', 'erro de rede no envio']) {
+    const failedSend = scenario === 'erro de rede no envio';
+    let calls = 0;
+    await assert.rejects(sendPrivateMessage({ recipients: ['ProfessorTeste'], subject: 'Teste', message: 'Olá' }, {
+      readHtml: () => ({ querySelectorAll: () => failedSend ? [{ value: 'token' }] : [] }),
+      request: async () => {
+        calls++;
+        if (calls > 1) throw new TypeError('Falha de rede');
+        return new Response('', { status: scenario === 'erro HTTP' ? 403 : 200 });
+      },
+    }), failedSend ? /caixa de saída/ : /Tokens de envio ausentes|abrir o formulário/);
+    assert.equal(calls, failedSend ? 2 : 1, scenario);
+  }
 });
 
 test('retoma após recusa sem duplicar o boletim e para diante de resposta incerta', async () => {

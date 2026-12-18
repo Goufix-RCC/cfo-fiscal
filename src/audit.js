@@ -1,5 +1,5 @@
-import { normalizeKey } from './utils/text.js';
-import { OFFICIAL_RANKS } from './constants/ranks.js';
+import { normalizeKey } from '../../../cfo-conselho/src/utils/text.js';
+import { OFFICIAL_RANKS } from '../../../cfo-conselho/src/constants/ranks.js';
 
 export const ACTIVITY_FORUM = 'https://www.policiarcc.com/t38888-professor-central-de-atividades';
 export const AUDITED_HISTORY_MARKER = 'Objeto da fiscalização';

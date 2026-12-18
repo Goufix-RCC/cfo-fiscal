@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { canRegister, isChecklistComplete, parseSchedule, registerSchedule } from './dist/schedule.js';
+import { canRegister, isChecklistComplete, parseSchedule, registerSchedule } from '../src/schedule.js';
 
 const order = { id: 'AU22', kind: 'classes', nickname: 'Fiscal', date: '2026-11-21', status: 'Pendente' };
 

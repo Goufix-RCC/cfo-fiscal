@@ -1,12 +1,13 @@
-import { normalizeKey } from './utils/text.js';
+import { normalizeKey } from '../../../cfo-conselho/src/utils/text.js';
 
 export async function getUsernameFromForum(request = fetch) {
   try {
     const response = await request('/forum', { cache: 'no-store' });
     if (!response.ok) return null;
     const html = await response.text();
-    const username = /_userdata\["username"\]\s*=\s*"([^"]+)"/.exec(html)?.[1]?.trim();
-    return username && normalizeKey(username) !== 'convidado' ? username : null;
+    const usernameMatch = /_userdata\["username"\]\s*=\s*"([^"]+)"/.exec(html);
+    const username = usernameMatch && usernameMatch[1] ? usernameMatch[1].trim() : '';
+    return username && username !== 'Convidado' ? username : null;
   } catch {
     return null;
   }

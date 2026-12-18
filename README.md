@@ -1,9 +1,18 @@
 # CFO Fiscal
 
-Frontend de fiscalização de aulas e atividades com os pontos de [`fiscal.txt`](../fiscal.txt) e as verificações de elegibilidade e intervalos.
+Frontend de fiscalização de aulas e atividades com verificações de elegibilidade e intervalos.
+
+## Desenvolvimento
+
+O build usa o CSS da Consulta de Aulas e os módulos do Conselho. Clone os três repositórios nesta estrutura, a partir de um diretório de trabalho:
 
 ```sh
-cd cfo-fiscal
+git clone https://github.com/Goufix/cfo-conselho.git
+mkdir -p cfo-system
+git clone https://github.com/Goufix/cfo-consulta-aulas.git cfo-system/frontend
+git clone https://github.com/Goufix/cfo-fiscal.git cfo-system/cfo-fiscal
+cd cfo-system/cfo-fiscal
+npm ci
 npm run dev
 ```
 
@@ -41,7 +50,7 @@ O `POST` para a URL `/exec` recebe um objeto JSON. Envie a data do registro do b
 
 O retorno é `{ "success": true, "rowNumber": 2 }` ou `{ "success": false, "message": "..." }`. A macro acrescenta a linha diretamente na aba e preenche o carimbo de data/hora na hora da gravação.
 
-Preencha `BOLETIM_MACRO_URL` em [`issue-config.js`](issue-config.js) com a URL `/exec` antes de gerar o build. O formulário **Encontrei um erro** é usado dentro do fórum com uma sessão autenticada. Ele grava o boletim, registra a advertência e solicita o envio da MP, nessa ordem. Acompanhe o resultado de cada etapa no modal.
+Configure `BOLETIM_MACRO_URL` em [`src/issue-config.js`](src/issue-config.js) com a URL `/exec` da implantação. O formulário **Encontrei um erro** só habilita o envio após identificar uma sessão autenticada no fórum. Ele usa o nick dessa sessão (`?testUser=` só afeta o destaque na escala), grava o boletim, registra a advertência e solicita o envio da MP, nessa ordem. Acompanhe o resultado de cada etapa no modal. A solicitação de MP não confirma a entrega: confira a caixa de saída, principalmente se o resultado for incerto.
 
 - Consulta `classAttendances` no projeto `cfo-rcc`, da meia-noite da data selecionada até a meia-noite do dia seguinte, no UTC−03:00 usado pela importação. O histórico usa o mesmo índice `studentKey` + `classDate` descendente da consulta do CFO System.
 - Busca aprovações estritamente anteriores na sequência Administração → Ciências Militares → Carreira Militar → Práticas Militares e Legislação. A partir de Ciências Militares, exige aprovação tanto na aula quanto na atividade de Administração. Para a própria atividade, verifica a aprovação anterior na aula de Administração. Histórico incompleto é sinalizado para conferência.
@@ -51,8 +60,10 @@ Preencha `BOLETIM_MACRO_URL` em [`issue-config.js`](issue-config.js) com a URL `
 - A partir da segunda aula, o checklist calcula se houve pelo menos 1h desde a aprovação na aula anterior e, se foi com o mesmo professor, pelo menos 12h. Uma reaplicação da mesma aula após reprovação fica isenta dos dois intervalos. O cálculo usa `date`, com fallback para `classDate`.
 - O horário registrado pode ser o início ou, na falta dele, o carimbo da postagem. A duração precisa de revisão manual. Na reaplicação da atividade de Administração, o checklist verifica se houve uma nova aula entre as tentativas e, se só a atividade foi refeita, se a tentativa anterior consta como reprovada.
 
-## Build e testes
+## Build, testes e instalação no fórum
 
-`npm run build` copia o CSS de `../frontend/` e o parser, o utilitário de texto e a lista de patentes de `../../cfo-conselho/src/`. Mantenha os projetos nessas posições ao gerar o build. Publique apenas `dist/` em uma hospedagem estática. `npm test` gera o build e verifica as regras do checklist.
+`npm run build` gera `public/assets/app.js` e `public/assets/styles.css` com esbuild. O build usa o CSS de `../frontend/` e módulos de `../../cfo-conselho/src/`; mantenha os projetos nessas posições. `npm test` gera os bundles e verifica os carregadores, o checklist, a escala e a integração com o fórum por respostas simuladas. Para conferir o empacotamento sem publicar, execute `npm run build && npx wrangler deploy --dry-run`.
 
-Para atualizar [cfo-fiscal.goufix.dev](https://cfo-fiscal.goufix.dev), execute `npm test && npx wrangler deploy` nesta pasta, com uma sessão autenticada na conta Cloudflare da zona `goufix.dev`.
+Para publicar `public/` em [cfo-fiscal.alifer.workers.dev](https://cfo-fiscal.alifer.workers.dev), execute `npm run deploy` com uma sessão autenticada na conta Cloudflare do Worker. Em seguida, cole [`forum/index.html`](forum/index.html) em uma página HTML personalizada do Forumeiros, sem usar o cabeçalho e o rodapé padrão do fórum.
+
+O endereço do Cloudflare e o servidor local servem para conferir a interface. Para validar a identificação e o envio, abra a página personalizada com uma conta autenticada e use um destinatário e registros de teste: o fluxo também grava o boletim e a advertência.

@@ -1,6 +1,6 @@
 import { AUDITED_HISTORY_MARKER, buildChecklist, buildHistory, dayBounds, formatRecordDate, getStudentKey, MODULES } from './audit.js';
-import { parseGratifications } from './parsers/gratifications.js';
-import { escapeHtml } from './utils/text.js';
+import { parseGratifications } from '../../../cfo-conselho/src/parsers/gratifications.js';
+import { escapeHtml } from '../../../cfo-conselho/src/utils/text.js';
 import { canRegister, isChecklistComplete, registerSchedule } from './schedule.js';
 import { setupSchedule } from './schedule-ui.js';
 import { setupIssueDialog } from './issue-ui.js';

@@ -1,9 +1,10 @@
 {
+  "$schema": "node_modules/wrangler/config-schema.json",
   "name": "cfo-fiscal",
   "account_id": "13801ff66bed8a33cd85a18a27e79647",
   "compatibility_date": "2026-11-22",
-  "workers_dev": false,
+  "workers_dev": true,
   "preview_urls": false,
-  "routes": [{ "pattern": "cfo-fiscal.goufix.dev", "custom_domain": true }],
-  "assets": { "directory": "./dist" }
+  "routes": [],
+  "assets": { "directory": "./public" }
 }

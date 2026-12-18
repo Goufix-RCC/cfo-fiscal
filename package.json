@@ -3,8 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node build.mjs",
-    "dev": "npm run build && python3 -m http.server 4173 --bind 127.0.0.1 --directory dist",
-    "test": "npm run build && node --test"
+    "build": "node scripts/build.mjs",
+    "dev": "npm run build && wrangler dev --ip 127.0.0.1 --port 4173 --infer-origin-from-routes=false",
+    "test": "npm run build && node --test tests/*.test.js",
+    "deploy": "npm test && wrangler deploy"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "wrangler": "4.170.0"
   }
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { belongsToUser, getUsernameFromForum, resolvePageIdentity } from './dist/forum-identity.js';
+import { belongsToUser, getUsernameFromForum, resolvePageIdentity } from '../src/forum-identity.js';
 
 test('lê o nick autenticado de /forum e ignora respostas sem sessão', async () => {
   const forumResponse = (html, ok = true) => async (path, options) => {

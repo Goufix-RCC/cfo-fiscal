@@ -1,4 +1,4 @@
-import { escapeHtml, normalizeKey } from './utils/text.js';
+import { escapeHtml, normalizeKey } from '../../../cfo-conselho/src/utils/text.js';
 import { canRegister, loadSchedule, registerSchedule } from './schedule.js';
 import { belongsToUser, resolvePageIdentity } from './forum-identity.js';
 

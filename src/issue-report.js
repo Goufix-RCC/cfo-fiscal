@@ -1,4 +1,5 @@
 import { BOLETIM_MACRO_URL } from './issue-config.js';
+import { PrivateMessageNotSent, sendPrivateMessage } from './forum-private-message.js';
 
 const WARNING_URL = 'https://script.google.com/macros/s/AKfycbwT0O04n2h8bLC5BuzLN4h82_gmP1xLZypbyx6wTLxff5g0F1QhkWRpXDSEwwwaPxJkLQ/exec';
 export const ISSUE_STEPS = ['boletim', 'advertencia', 'notificacao'];
@@ -33,7 +34,7 @@ async function acceptMacro(response, parse) {
   return 'confirmed';
 }
 
-export function createIssueOperations({ request = fetch, boletimUrl = BOLETIM_MACRO_URL, readHtml = (html) => new DOMParser().parseFromString(html, 'text/html') } = {}) {
+export function createIssueOperations({ request = fetch, boletimUrl = BOLETIM_MACRO_URL, readHtml } = {}) {
   return {
     async boletim({ dataFinal, ...report }) {
       if (!boletimUrl) throw new RejectedOperation('URL do macro do boletim ainda não configurada.');
@@ -51,36 +52,18 @@ export function createIssueOperations({ request = fetch, boletimUrl = BOLETIM_MA
       });
     },
     async notificacao(report) {
-      const timestamp = () => Math.floor(Date.now() / 1000).toString();
-      let tokens;
-      try {
-        const response = await request('/privmsg', {
-          method: 'POST', credentials: 'include', cache: 'no-store',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: new URLSearchParams({ folder: '', mode: 'post', new_pm_time: timestamp() }),
-        });
-        if (!response.ok) throw new Error();
-        tokens = [...readHtml(await response.text()).querySelectorAll('input[name="auth[]"]')]
-          .map((input) => input.value).filter(Boolean);
-      } catch {
-        throw new RejectedOperation('Não foi possível abrir o formulário de mensagem do fórum.');
-      }
-      if (!tokens.length) throw new RejectedOperation('Sessão do fórum indisponível para enviar a mensagem.');
-
       const literal = (text) => text.replaceAll('[', '［').replaceAll(']', '］');
-      const fields = new FormData();
-      fields.append('username[]', report.infrator);
-      tokens.forEach((token) => fields.append('auth[]', token));
-      fields.append('subject', `[CFO] ${report.punicao}`);
-      fields.append('message', `Saudações, [b]${literal(report.infrator)}[/b]!\n\nO Centro de Formação de Oficiais notifica o recebimento de [b]${report.punicao}[/b].\n\n[b]Infração:[/b] ${report.infracao}\n[b]Motivo:[/b] ${literal(report.descricao)}\n[b]Comprovação:[/b] [url=${report.comprovacao}]Consultar registro[/url]\n\nEm caso de dúvidas, contate a liderança do CFO.`);
-      for (const [name, value] of Object.entries({ folder: '', mode: 'post', new_pm_time: timestamp(), lt: '', post: 'Enviar', disable_html: 'on' })) {
-        fields.append(name, value);
+      try {
+        const { status } = await sendPrivateMessage({
+          recipients: [report.infrator],
+          subject: `[CFO] ${report.punicao}`,
+          message: `Saudações, [b]${literal(report.infrator)}[/b]!\n\nO Centro de Formação de Oficiais notifica o recebimento de [b]${report.punicao}[/b].\n\n[b]Infração:[/b] ${report.infracao}\n[b]Motivo:[/b] ${literal(report.descricao)}\n[b]Comprovação:[/b] [url=${report.comprovacao}]Consultar registro[/url]\n\nEm caso de dúvidas, contate a liderança do CFO.`,
+        }, { request, readHtml });
+        return status;
+      } catch (error) {
+        if (error instanceof PrivateMessageNotSent) throw new RejectedOperation(error.message);
+        throw error;
       }
-      const submitted = await request('/privmsg', { method: 'POST', credentials: 'include', body: fields });
-      if (!submitted.ok || readHtml(await submitted.text()).querySelector('input[type="password"], textarea[name="message"], .error, .error-msg, .errormsg')) {
-        throw new Error('O fórum não confirmou o envio. Confira a caixa de saída.');
-      }
-      return 'submitted';
     },
   };
 }

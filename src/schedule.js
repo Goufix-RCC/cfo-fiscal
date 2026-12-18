@@ -1,5 +1,5 @@
 import { dayBounds } from './audit.js';
-import { normalizeKey } from './utils/text.js';
+import { normalizeKey } from '../../../cfo-conselho/src/utils/text.js';
 
 const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1zc5NuZyXk1NkhkdvItQ5_rzSyLVhSAFPxA8c_u-c6R0/gviz/tq';
 const MACRO_URL = 'https://script.google.com/macros/s/AKfycbzOUTuPtijFEpY8R_vWK_IJ3fsBeeu6HAfai4-STDwHNCbA5Zu5N_diZx-2f-tSULix/exec';

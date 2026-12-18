@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ACTIVITY_FORUM, buildChecklist, buildHistory, dayBounds, MODULES } from './dist/audit.js';
-import { parseGratifications } from './dist/parsers/gratifications.js';
+import { ACTIVITY_FORUM, buildChecklist, buildHistory, dayBounds, MODULES } from '../src/audit.js';
+import { parseGratifications } from '../../../cfo-conselho/src/parsers/gratifications.js';
 
 const record = {
   class: MODULES[1],
